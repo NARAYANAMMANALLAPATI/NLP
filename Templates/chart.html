@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Performance Charts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      margin: 0;
+      background-color: #f2f4f8;
+      padding-bottom: 100px;
+    }
+    nav {
+     background-color: #f2f4f8;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      box-shadow:#f2f4f8
+    }
+    nav .links a {
+      color: #0083b0;
+      margin-left: 25px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    h2 {
+      text-align: center;
+      color: #222;
+      margin-top: 40px;
+    }
+    .chart-container {
+      width: 70%;
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 30px;
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+    }
+    canvas {
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo"></div>
+    <div class="links">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('register_page') }}">Register</a>
+      <a href="{{ url_for('predict') }}">Predict</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </nav>
+
+  <div class="chart-container">
+    <h2>Model Accuracy & Loss Over Epochs</h2>
+    <canvas id="accuracyChart"></canvas>
+  </div>
+
+  <div class="chart-container">
+    <h2>Confusion Matrix</h2>
+    <canvas id="confusionMatrixChart"></canvas>
+  </div>
+
+  <div class="chart-container">
+    <h2>Dataset Class Distribution</h2>
+    <canvas id="classDistributionChart"></canvas>
+  </div>
+
+  <script>
+    // Accuracy + Loss Chart
+    const accuracyCtx = document.getElementById('accuracyChart').getContext('2d');
+    const accuracyChart = new Chart(accuracyCtx, {
+      type: 'line',
+      data: {
+        labels: [1, 2, 3, 4],
+        datasets: [
+          {
+            label: 'Train Accuracy',
+            data: [0.9399, 1.0, 1.0, 1.0],
+            borderColor: 'blue',
+            fill: false,
+            tension: 0.3
+          },
+          {
+            label: 'Validation Accuracy',
+            data: [0.9998, 0.9998, 0.9998, 0.9998],
+            borderColor: 'green',
+            fill: false,
+            tension: 0.3
+          },
+          {
+            label: 'Train Loss',
+            data: [0.1838, 0.0001678, 0.00008057, 0.0000383],
+            borderColor: 'red',
+            fill: false,
+            tension: 0.3
+          },
+          {
+            label: 'Validation Loss',
+            data: [0.0022, 0.0023, 0.0024, 0.0024],
+            borderColor: 'orange',
+            fill: false,
+            tension: 0.3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Accuracy and Loss Trends',
+            font: { size: 20 }
+          }
+        }
+      }
+    });
+
+    // Confusion Matrix Chart (Horizontal bar style)
+    const confusionCtx = document.getElementById('confusionMatrixChart').getContext('2d');
+    const confusionChart = new Chart(confusionCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Depression', 'Anxiety', 'Bipolar', 'PTSD'],
+        datasets: [
+          {
+            label: 'Predicted: Depression',
+            data: [90, 5, 3, 2],
+            backgroundColor: '#0083b0'
+          },
+          {
+            label: 'Predicted: Anxiety',
+            data: [3, 92, 2, 3],
+            backgroundColor: '#00cba9'
+          },
+          {
+            label: 'Predicted: Bipolar',
+            data: [2, 3, 94, 1],
+            backgroundColor: '#ffa726'
+          },
+          {
+            label: 'Predicted: PTSD',
+            data: [1, 2, 1, 96],
+            backgroundColor: '#ef5350'
+          }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Confusion Matrix',
+            font: { size: 20 }
+          }
+        },
+        scales: {
+          x: { stacked: true },
+          y: { stacked: true }
+        }
+      }
+    });
+
+    // Pie Chart for Class Distribution
+    const classCtx = document.getElementById('classDistributionChart').getContext('2d');
+    const classChart = new Chart(classCtx, {
+      type: 'pie',
+      data: {
+        labels: ['Depression', 'Anxiety', 'Bipolar', 'PTSD'],
+        datasets: [{
+          label: 'Data Samples',
+          data: [2500, 2500, 2500, 2500],
+          backgroundColor: [
+            '#0083b0',
+            '#00cba9',
+            '#ffa726',
+            '#ef5350'
+          ],
+          hoverOffset: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          title: {
+            display: true,
+            text: 'Dataset Class Distribution',
+            font: { size: 20 }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[
+    {
+        "name": "Akhil Etikala",
+        "email": "satish@gmail.com",
+        "password": "1234"
+    },
+    {
+        "name": "admin",
+        "email": "admin@gmail.com",
+        "password": "admin"
+    },
+    {
+        "name": "naini",
+        "email": "naini@gmail.com",
+        "password": "123"
+    }
+]

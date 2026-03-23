@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mental Illness Classification Using Natural Language Processing and LSTM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <style>
+   /* General Body Styling */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f0f4f8;
+  scroll-behavior: smooth;
+}
+
+/* Navigation and Hero Section */
+.nav-hero-bg {
+  background: linear-gradient(to right, #00b4db, #0083b0);
+}
+
+.navbar-brand {
+  font-weight: bold;
+  font-size: 1.5rem;
+  letter-spacing: 0.5px;
+}
+
+.navbar-nav .nav-link {
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  color: #ffd700;
+}
+
+.hero {
+  padding: 160px 0 140px 0;
+  text-align: center;
+  color: white;
+}
+
+.hero h1 {
+  font-size: 2.8rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.hero p {
+  font-size: 1.2rem;
+  max-width: 800px;
+  margin: auto;
+  opacity: 0.9;
+}
+.hero .next-btn {
+  display: inline-block;
+  margin-top: 40px;
+  padding: 14px 36px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  background-color: #006994;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  text-decoration: none;
+  transition: all 0.4s ease;
+  box-shadow: -6px 6px 20px rgba(0, 89, 123, 0.35); /* Bottom-left shadow */
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero .next-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0)
+  );
+  transform: skewX(-25deg);
+  transition: all 0.75s ease;
+}
+
+.hero .next-btn:hover::before {
+  left: 100%;
+}
+
+.hero .next-btn:hover {
+  background-color: #005072;
+  color: #e1f5ff;
+  box-shadow: -8px 8px 25px rgba(0, 89, 123, 0.5);
+  transform: translate(-2px, 2px);
+  border-color: #00b4db;
+}
+
+
+/* About Section Styling */
+.about-section {
+  padding: 80px 0;
+  background-color: #ffffff;
+}
+
+.about-section h2 {
+  text-align: center;
+  font-size: 2.4rem;
+  margin-bottom: 60px;
+  font-weight: 600;
+  color: #222;
+}
+
+.about-feature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 60px;
+  gap: 30px;
+}
+
+.about-feature img {
+  flex: 1 1 50%;
+  max-width:40%;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(255, 255, 255);
+}
+
+.about-feature .text-content {
+  flex: 1 1 45%;
+  padding: 20px 30px;
+}
+
+.about-feature .text-content h3 {
+  font-size: 1.8rem;
+  margin-bottom: 15px;
+  color: #007b8a;
+  font-weight: 600;
+}
+
+.about-feature .text-content p {
+  font-size: 1.1rem;
+  color: #444;
+  line-height: 1.7;
+}
+
+/* Alternate image position */
+.about-feature:nth-child(even) {
+  flex-direction: row-reverse;
+}
+
+/* Responsive Tweaks */
+@media (max-width: 768px) {
+  .hero {
+    padding: 100px 20px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .hero p {
+    font-size: 1rem;
+  }
+
+  .about-feature {
+    flex-direction: column !important;
+    text-align: center;
+  }
+
+  .about-feature .text-content {
+    padding: 20px 0;
+  }
+
+  .about-feature .text-content h3 {
+    font-size: 1.4rem;
+  }
+
+  .about-feature .text-content p {
+    font-size: 1rem;
+  }
+}
+
+/* Fade Animations (if using AOS) */
+[data-aos] {
+  transition-property: transform, opacity;
+  transition-duration: 0.8s;
+  transition-timing-function: ease;
+}
+
+[data-aos="fade-up"] {
+  transform: translateY(50px);
+  opacity: 0;
+}
+
+[data-aos="fade-up"].aos-animate {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+section {
+  position: relative;
+  z-index: 1;
+}
+
+.container {
+  max-width: 1200px;
+}
+
+h5, h2, h1 {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Cards or Additional Section if needed */
+.card-section {
+  padding: 60px 0;
+  background: #f9f9f9;
+}
+
+.card-section .card {
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border: none;
+  transition: transform 0.3s ease;
+}
+
+.card-section .card:hover {
+  transform: translateY(-10px);
+}
+
+.card-section .card img {
+  height: 200px;
+  object-fit: cover;
+}
+
+.card-section .card-body {
+  padding: 20px;
+}
+
+.card-section .card-title {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #007b8a;
+}
+
+.card-section .card-text {
+  font-size: 1rem;
+  color: #333;
+}
+
+.footer {
+  background: #0083b0;
+  color: #fff;
+  text-align: center;
+  padding: 40px 0;
+  margin-top: 40px;
+}
+
+.footer p {
+  margin: 0;
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+/* Button Styling */
+.btn-custom {
+  background-color: #007b8a;
+  color: white;
+  border-radius: 30px;
+  padding: 10px 25px;
+  font-size: 1rem;
+  transition: background-color 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-custom:hover {
+  background-color: #005f6b;
+}
+
+/* Typography Utilities */
+.text-center {
+  text-align: center;
+}
+
+.text-muted {
+  color: #777;
+}
+
+.text-primary {
+  color: #00b4db;
+}
+
+/* Additional Layout Helpers */
+.mt-5 {
+  margin-top: 3rem;
+}
+
+.mb-5 {
+  margin-bottom: 3rem;
+}
+
+.p-5 {
+  padding: 3rem;
+}
+
+.rounded {
+  border-radius: 0.5rem;
+}
+
+.shadow {
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.shadow-lg {
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark nav-hero-bg">
+    <div class="container">
+      <a class="navbar-brand" href="#">Mental Health AI</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="#">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#about">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/register">Register</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+ <!-- Hero Section -->
+<section class="hero nav-hero-bg">
+  <div class="container" data-aos="fade-up">
+    <h1>LSTM-Based Mental Illness Detection</h1>
+    <p>Mental Illness Prediction Using LSTM and NLP Techniques</p>
+    <a href="/register" class="next-btn mt-4">Next</a>
+  </div>
+</section>
+
+
+  <!-- About Section -->
+<section class="about-section" id="about">
+  <div class="container">
+    <h2 data-aos="fade-up">About Our System</h2>
+
+    <div class="about-feature" data-aos="fade-up">
+      <img src="static/1.jpg" alt="Mental Health">
+      <div class="text-content">
+        <h3>Understanding Mental States</h3>
+        <p>Using NLP and LSTM, our system reads user input to recognize signs of emotional or mental distress, helping in early mental health support.</p>
+      </div>
+    </div>
+
+    <div class="about-feature" data-aos="fade-up" data-aos-delay="100">
+      <img src="static/an1.jpg"  alt="Deep Learning">
+      <div class="text-content">
+        <h3>What is Mental Illness?</h3>
+<p>Mental illness refers to a wide range of conditions that affect a person’s mood, thinking, and behavior. Common types include depression, anxiety, and mood disorders.</p>
+
+      </div>
+    </div>
+
+    <div class="about-feature" data-aos="fade-up" data-aos-delay="200">
+      <img src="static/bpd3.jpg"  alt="AI Brain">
+      <div class="text-content">
+        <h3>Why Early Detection Matters</h3>
+<p>Identifying symptoms early can help in providing timely support and treatment. It improves outcomes and helps individuals maintain a healthy, balanced life.</p>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init();
+  </script>
+</body>
+</html>
